@@ -136,6 +136,29 @@ subtest 'decodeEntities' => sub {
 	is( decodeEntities('Up&nbsp;Late'), 'Up Late', 'decodeEntities turns &nbsp; into a space' );
 };
 
+subtest 'escapeHTML and textareaItem' => sub {
+	is( escapeHTML(q{<img src="x" onerror='a&b'>}), '&lt;img src=&quot;x&quot; onerror=&#39;a&amp;b&#39;&gt;', 'escapes & < > " and \'' );
+	is( escapeHTML('&lt;'), '&amp;lt;', 'text that looks like an entity is escaped too' );
+	is( escapeHTML("Caf\x{E9} \x{2013}\nLate"), "Caf\x{E9} \x{2013}\nLate", 'everything else is left alone' );
+	is( escapeHTML(undef), undef, 'undef stays undef' );
+
+	# LMS's web skins insert a textarea's web.value (else its name) without escaping it
+	my $text = decodeEntities("Rock &amp; roll\n&lt;script&gt;alert(1)&lt;/script&gt;");
+	is_deeply(
+		textareaItem($text),
+		{ name => "Rock & roll\n<script>alert(1)</script>", type => 'textarea', wrap => 1, web => { value => "Rock &amp; roll\n&lt;script&gt;alert(1)&lt;/script&gt;" } },
+		'plain name, escaped web.value'
+	);
+};
+
+subtest 'every textarea item is built by textareaItem' => sub {
+	for my $file ( glob 'RTRFM/*.pm' ) {
+		open( my $fh, '<:encoding(UTF-8)', $file ) or die "Can't open $file: $!";
+		my @lines = grep { /type\s*=>\s*['"]textarea/ && !/^\s*#/ } <$fh>;
+		is( scalar @lines, $file eq 'RTRFM/Util.pm' ? 1 : 0, $file );
+	}
+};
+
 subtest 'episode URL contract' => sub {
 	is( episodeUrl( 'saturdayjazz', '2026-09-19' ),         'rtrfm://episode/saturdayjazz/2026-09-19',      'URL without time' );
 	is( episodeUrl( 'saturdayjazz', '2026-09-19', '0900' ), 'rtrfm://episode/saturdayjazz/2026-09-19/0900', 'URL with time' );

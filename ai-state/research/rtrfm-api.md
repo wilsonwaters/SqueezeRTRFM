@@ -3,6 +3,16 @@
 Researched 2026-09-26 (Perth time ~11:00 AWST, Saturday). Every URL below was tried with curl from a server-side context, with no JS execution.
 Perth is UTC+8 with no DST. All station-side times are **Australia/Perth local time**.
 
+**Re-checked 2026-12-28** (Monday, ~09:30 AWST) with live requests run through the plugin's own parsers.
+Everything below still holds (47 shows, same JSON and HTML shapes, 28-day audio, signed-URL expiry still not
+enforced: 206 about 100 s after `e`), with one change:
+
+- **Airnet now lists today's episodes, from the moment the show starts**, with their playlists. At 09:29 it listed
+  Up Late, Snooze Button and Breakfast (finished) and On The Record (on air 09:00-11:00, rzz still `.mp4`). Where
+  this document says that today's episodes are missing until the next day (§1, §4b, §6a, §9), that was true on
+  2026-09-26 only. `EpisodeWindow::candidates` therefore waits until 10 minutes after the end for Airnet's
+  episodes too, so rzz isn't asked (and "unavailable" cached for an hour) before the MP3 exists.
+
 ---
 
 ## 1. Summary and recommended approach for a server-side Perl plugin

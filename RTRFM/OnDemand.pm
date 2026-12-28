@@ -239,7 +239,7 @@ sub _programHeader {
 	my @items;
 
 	my $description = ref $page eq 'HASH' ? $page->{description} : undef;
-	push @items, { name => $description, type => 'textarea', wrap => 1 } if defined $description && length $description;
+	push @items, Plugins::RTRFM::Util::textareaItem($description) if defined $description && length $description;
 
 	push @items, { name => $program->{schedule}, type => 'text' } if defined $program->{schedule} && length $program->{schedule};
 
@@ -440,7 +440,7 @@ sub _episodeMenuItems {
 	my @items = ($play);
 
 	if ( defined $episode->{description} && length $episode->{description} ) {
-		push @items, { name => $episode->{description}, type => 'textarea', wrap => 1 };
+		push @items, Plugins::RTRFM::Util::textareaItem( $episode->{description} );
 	}
 
 	if ( $tracks && @$tracks ) {

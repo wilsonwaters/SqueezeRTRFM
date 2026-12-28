@@ -131,41 +131,49 @@ sub scanUrl {
 		}
 
 		my $mp3Url = $result->{url};
-		my $song   = $args->{song};
 
 		main::INFOLOG && $log->is_info && $log->info("Resolved $url, scanning the MP3");
 
-		# the wrapped callback is stored in $args, so it must not capture $args itself: that
-		# would be a reference cycle, leaking the args hash, the callback and the song every play
-		$args->{cb} = sub {
-			my $track = shift;
-
-			if ($track) {
-				# the scanned track's URL is the streamable (signed, maybe redirected) MP3 URL
-				$song->streamUrl( $track->url );
-
-				# the stored title is the episode's, never a current track's (no client)
-				$track->title( $class->getMetadataFor( undef, $url )->{title} );
-
-				# ignore cover art embedded in the MP3's tags so the episode artwork from
-				# getMetadataFor is shown (as core Podcast does)
-				$track->cover(0);
-
-				# from now on the track is the rtrfm:// URL, byte for byte, so playlist and
-				# favourites matching keep working
-				$track->url($url);
-
-				# the web UI only refreshes the playlist when this changes
-				$song->master->currentPlaylistUpdateTime( Time::HiRes::time() );
-			}
-
-			$cb->( $track, @_ );
-		};
+		$args->{cb} = _scanCallback( $class, $url, $args->{song}, $cb );
 
 		$class->SUPER::scanUrl( $mp3Url, $args );
 	} );
 
 	return;
+}
+
+# The callback for the MP3 scan: points the song at the MP3 and the track back at the rtrfm://
+# URL, then calls $cb. It is stored in scanUrl's $args, so it must not hold on to $args: that
+# would be a reference cycle, leaking the args hash, the callback and the song every play. It is
+# built here, not inline in scanUrl, because on Perl 5.40 a closure also keeps the sub it was
+# created in alive, and with it everything that sub captured ($args), used or not.
+sub _scanCallback {
+	my ( $class, $url, $song, $cb ) = @_;
+
+	return sub {
+		my $track = shift;
+
+		if ($track) {
+			# the scanned track's URL is the streamable (signed, maybe redirected) MP3 URL
+			$song->streamUrl( $track->url );
+
+			# the stored title is the episode's, never a current track's (no client)
+			$track->title( $class->getMetadataFor( undef, $url )->{title} );
+
+			# ignore cover art embedded in the MP3's tags so the episode artwork from
+			# getMetadataFor is shown (as core Podcast does)
+			$track->cover(0);
+
+			# from now on the track is the rtrfm:// URL, byte for byte, so playlist and
+			# favourites matching keep working
+			$track->url($url);
+
+			# the web UI only refreshes the playlist when this changes
+			$song->master->currentPlaylistUpdateTime( Time::HiRes::time() );
+		}
+
+		$cb->( $track, @_ );
+	};
 }
 
 sub new {

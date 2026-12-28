@@ -4,7 +4,7 @@ package Plugins::RTRFM::Util;
 #   - station constants (names, stream URLs, API bases, icon);
 #   - Perth time helpers: RTRFM data is in Perth local time, which is always UTC+8 (no daylight
 #     saving), so these use a fixed offset and never the server's time zone;
-#   - decodeEntities;
+#   - decodeEntities, escapeHTML and textareaItem (menu text blocks that are safe in the web UI);
 #   - the episode URL contract: rtrfm://episode/<slug>/<YYYY-MM-DD>[/<HHMM>];
 #   - the episode metadata cache contract: setEpisodeMeta / getEpisodeMeta.
 #
@@ -22,7 +22,7 @@ our @EXPORT_OK = qw(
 	STATION_NAME STREAM1_URL STREAM2_URL SITE_BASE AIRNET_BASE RZZ_BASE ICON
 	PERTH_OFFSET CACHE_NAMESPACE EPISODE_META_TTL
 	parsePerthDateTime parseISO8601 perthDate perthTime perthWeekday perthToday friendlyDate
-	decodeEntities
+	decodeEntities escapeHTML textareaItem
 	episodeUrl parseEpisodeUrl
 	setEpisodeMeta getEpisodeMeta
 );
@@ -208,6 +208,27 @@ sub _decodeEntitiesPP {
 sub _chr {
 	my ( $code, $original ) = @_;
 	return ( $code > 0 && $code <= 0x10FFFF ) ? chr($code) : $original;
+}
+
+# Escape text for HTML. undef stays undef.
+my %HTML_ESCAPES = ( '&' => '&amp;', '<' => '&lt;', '>' => '&gt;', '"' => '&quot;', "'" => '&#39;' );
+
+sub escapeHTML {
+	my $string = shift;
+	return undef unless defined $string;
+
+	$string =~ s/([&<>"'])/$HTML_ESCAPES{$1}/g;
+	return $string;
+}
+
+# textareaItem($text) -> a menu item showing a block of plain text. Always use it for 'textarea'
+# items: LMS's web skins escape the text of every other item type, but insert a textarea's
+# web.value (else its name) as HTML. The text comes from RTRFM's and Airnet's websites with its
+# entities decoded, so without the escaped web.value any markup in it would run in the LMS web
+# UI. Everything else (players, apps, the CLI) shows the plain name.
+sub textareaItem {
+	my $text = shift;
+	return { name => $text, type => 'textarea', wrap => 1, web => { value => escapeHTML($text) } };
 }
 
 # ---------------------------------------------------------------------------

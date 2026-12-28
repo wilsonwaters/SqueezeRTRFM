@@ -37,8 +37,9 @@ package Plugins::RTRFM::Airnet;
 #   filterWindow(\@episodes[, $now])
 #       Pure. Returns a new array ref with the episodes whose date is in
 #       [Perth today - 28 days, Perth today), in the input order. $now defaults to time().
-#       Airnet never lists today's episodes and RTRFM keeps audio for about 29 days, so the
-#       whole window is playable. Apply it when building a menu, never before caching.
+#       RTRFM keeps audio for about 29 days, so the whole window is playable, except a show that
+#       started yesterday and is still on air (EpisodeWindow::candidates leaves that out and adds
+#       today's episodes). Apply it when building a menu, never before caching.
 #
 #   htmlToText($html)
 #       HTML fragment -> plain text: tags stripped, <p>/<div> become paragraphs (blank line),

@@ -226,7 +226,7 @@ subtest 'opening Sat 12 Sep: the description textarea comes second' => sub {
 	is( $items->[0]{favorites_title}, $row->{name}, 'a favourite saved from "Play episode" is named like the episode row' );
 	is_deeply(
 		$items->[1],
-		{ name => 'Presented by Ben Bartholomew. Featuring tracks from the debut album by local ensemble the Kirsten Sym Undectet.', type => 'textarea', wrap => 1 },
+		Plugins::RTRFM::Util::textareaItem('Presented by Ben Bartholomew. Featuring tracks from the debut album by local ensemble the Kirsten Sym Undectet.'),
 		'then the description: textarea, wrap'
 	);
 	is( $items->[2]->{name}, 'Track list (20)', 'then the track list' );

@@ -153,7 +153,7 @@ an episode has **Episode notes** (when there are any) and **Track list (N)**.
 - **New episodes appear about 6 minutes after a show ends**, when RTRFM publishes the audio.
   The plugin lists a just-aired episode about 10 minutes after the show's end, named
   "*date* – *Show*".
-- **Episode details and track lists come from Airnet**, RTRFM's program guide, and appear
+- **Episode details and track lists come from Airnet**, RTRFM's program guide, and can appear
   later than the audio: sometimes within a few hours, sometimes not until the next day. Until
   then a just-aired episode has no notes, and instead of its track list it says
   "Track list not yet available". Presenters sometimes edit a track list after the show.

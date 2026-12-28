@@ -318,7 +318,7 @@ subtest '_programMenu: header items, then the episodes' => sub {
 	is( $items->[0]->{type}, 'textarea', '1: textarea' );
 	is( $items->[0]->{wrap}, 1, '1: wrap' );
 	like( $items->[0]->{name}, qr/\AThe best of Jazz from earliest recordings to present-day sounds\.\n\n/, '1: the show description' );
-	is_deeply( [ sort keys %{ $items->[0] } ], [qw(name type wrap)], '1: keys name, type, wrap' );
+	is_deeply( [ sort keys %{ $items->[0] } ], [qw(name type web wrap)], '1: keys name, type, web, wrap' );
 
 	is_deeply( $items->[1], { name => $SJ_SCHEDULE, type => 'text' }, '2: the schedule' );
 	is_deeply( $items->[2], { name => $SJ_HOSTED_BY, type => 'text' }, '3: "Hosted by: A, B, C, D +2 more"' );
@@ -431,7 +431,7 @@ subtest '_programMenu: episode errors keep the header; exactly one callback' => 
 	is( $c->count, 1, 'then calls back once' );
 	is_deeply(
 		( $c->args(0) )[0],
-		{ items => [ { name => 'About the show.', type => 'textarea', wrap => 1 }, { name => $SJ_SCHEDULE, type => 'text' }, { name => $SJ_HOSTED_BY, type => 'text' }, { name => 'E1', type => 'audio' } ], extra => 'kept' },
+		{ items => [ { name => 'About the show.', type => 'textarea', wrap => 1, web => { value => 'About the show.' } }, { name => $SJ_SCHEDULE, type => 'text' }, { name => $SJ_HOSTED_BY, type => 'text' }, { name => 'E1', type => 'audio' } ], extra => 'kept' },
 		'header + episodes; other keys of the episode feed result are kept'
 	);
 	$showPage[0]->( { description => 'Again.' } );

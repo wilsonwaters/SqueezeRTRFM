@@ -2,7 +2,7 @@
 // screenshot.mjs - load a URL in headless Chromium and save a PNG screenshot.
 // Usage: node dev/browser/screenshot.mjs <url> <out.png> [--full] [--wait-ms N] [--width W --height H]
 // Uses the pre-installed browsers in $PLAYWRIGHT_BROWSERS_PATH (/opt/pw-browsers); playwright is
-// pinned to 1.56.1 to match chromium-1194 there. Never run `playwright install`.
+// pinned to 1.63.0 to match chromium-1243 there. Never run `playwright install`.
 import { chromium } from 'playwright';
 
 const args = process.argv.slice(2);

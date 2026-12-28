@@ -75,7 +75,7 @@ subtest 'stream1: one "Show info" item with the on-air show, its description and
 		name  => 'Show info',
 		items => [
 			{ type => 'text',     name => "On air: Global Rhythm Pot${DOT}11.00am - 1.00pm" },
-			{ type => 'textarea', wrap => 1, name => $GRP_DESC },
+			Plugins::RTRFM::Util::textareaItem($GRP_DESC),
 			{ type => 'text',     name => "Next: Homegrown${DOT}1.00pm - 3.00pm" },
 		],
 	};
@@ -91,7 +91,7 @@ subtest 'stream1: one "Show info" item with the on-air show, its description and
 	setTime( $NEXT_START + 10 );
 	is_deeply(
 		info_for($STREAM1),
-		{ name => 'Show info', items => [ { type => 'text', name => "On air: Homegrown${DOT}1.00pm - 3.00pm" }, { type => 'textarea', wrap => 1, name => $HOMEGROWN_DESC } ] },
+		{ name => 'Show info', items => [ { type => 'text', name => "On air: Homegrown${DOT}1.00pm - 3.00pm" }, Plugins::RTRFM::Util::textareaItem($HOMEGROWN_DESC) ] },
 		'after next.start: the next show, no Next line'
 	);
 	setTime($NEXT_END);
@@ -104,7 +104,7 @@ subtest 'stream1 without a next show or a description' => sub {
 	prime('now-next-no-next.json');
 	is_deeply(
 		info_for($STREAM1),
-		{ name => 'Show info', items => [ { type => 'text', name => "On air: Global Rhythm Pot${DOT}11.00am - 1.00pm" }, { type => 'textarea', wrap => 1, name => $GRP_DESC } ] },
+		{ name => 'Show info', items => [ { type => 'text', name => "On air: Global Rhythm Pot${DOT}11.00am - 1.00pm" }, Plugins::RTRFM::Util::textareaItem($GRP_DESC) ] },
 		'no next show: no Next line'
 	);
 

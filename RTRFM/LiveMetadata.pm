@@ -151,7 +151,7 @@ sub trackInfo {
 		name  => cstring( $client, 'PLUGIN_RTRFM_SHOW_INFO' ),
 		items => [
 			{ type => 'text', name => cstring( $client, 'PLUGIN_RTRFM_ON_AIR', $onAir ) },
-			defined $show->{description} ? { type => 'textarea', wrap => 1, name => $show->{description} } : (),
+			defined $show->{description} ? Plugins::RTRFM::Util::textareaItem( $show->{description} ) : (),
 			defined $next ? { type => 'text', name => cstring( $client, 'PLUGIN_RTRFM_NEXT', $next ) } : (),
 		],
 	};

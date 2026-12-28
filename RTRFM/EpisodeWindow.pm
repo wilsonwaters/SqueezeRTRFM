@@ -1,8 +1,9 @@
 package Plugins::RTRFM::EpisodeWindow;
 
 # The full 28-day episode window. Airnet lists only a show's latest 11 episodes (about two
-# weeks of a weekday show) and never today's, while RTRFM keeps the audio for about 29 days
-# and publishes it about 6 minutes after a show ends. This module fills the gap from the show's
+# weeks of a weekday show), the newest from the moment it goes on air (it used to be the day
+# after), while RTRFM keeps the audio for about 29 days and publishes it about 6 minutes after a
+# show ends. This module fills the gap from the show's
 # weekly slots and checks with rzz which episodes still have audio. No menu code:
 # Plugins::RTRFM::OnDemand::_episodesFeed builds the items.
 #
@@ -15,14 +16,17 @@ package Plugins::RTRFM::EpisodeWindow;
 #       without any known duration is not a slot). Sorted by weekday, then hhmm.
 #
 #   candidates(\@airnetEpisodes, \@slots[, $now]) -> \@episodes
-#       Pure. The episodes to offer for dates in [Perth today - 28 days, Perth today]:
-#         - Airnet's episodes with a date in that range;
-#         - one synthesised episode per slot date in that range, once now >= end + 10 minutes
-#           (the MP3 appears about 6 minutes after the end; also keeps a show that is still on
-#           air out, e.g. All City, Fri 23:00-01:00, at 00:30 on Saturday):
+#       Pure. The episodes to offer for dates in [Perth today - 28 days, Perth today], each once
+#       now >= end + 10 minutes. The MP3 appears about 6 minutes after the end, and checking for
+#       it any earlier would cache "unavailable" and hide the finished episode for up to an hour.
+#       This also keeps a show that is still on air out, e.g. All City, Fri 23:00-01:00, at 00:30
+#       on Saturday.
+#         - Airnet's episodes with a date in that range (offered at once if the end is unknown);
+#         - one synthesised episode per slot date in that range:
 #             { slug, date, hhmm, start => 'YYYY-MM-DD HH:MM:00', end => 'YYYY-MM-DD HH:MM:SS',
 #               duration, title => undef, description => undef, synthetic => 1 }
-#       One episode per date: Airnet's wins, else the earliest slot of the day. Newest first, at
+#       One episode per date: Airnet's wins (also while it is too early to offer it), else the
+#       earliest slot of the day. Newest first, at
 #       most MAX_CANDIDATES. Airnet's hashes are passed on untouched. $now defaults to time().
 #
 #   checkAvailability(\@episodes, $cb)
@@ -59,7 +63,7 @@ use Plugins::RTRFM::Util;
 
 use constant WINDOW_DAYS     => 28;
 use constant MIN_SLOT_OBS    => 2;
-use constant PUBLISH_DELAY   => 10 * 60;    # seconds after the end before a synthesised episode is offered
+use constant PUBLISH_DELAY   => 10 * 60;    # seconds after the end before an episode is offered
 use constant MAX_CANDIDATES  => 35;
 use constant MAX_IN_FLIGHT   => 4;
 use constant AVAILABLE_TTL   => 24 * 3600;  # seconds
@@ -123,10 +127,15 @@ sub candidates {
 	# Perth has no daylight saving, so every day is 86400 s; noon keeps clear of the day edges
 	my $todayNoon = Plugins::RTRFM::Util::parsePerthDateTime("$today 12:00:00");
 
-	# Airnet's episodes: filterWindow gives [today - 28, today); Airnet rarely lists today's
-	my %byDate;
+	# Airnet's episodes: filterWindow gives [today - 28, today), so add today's
+	my ( %byDate, %tooEarly );
 	for my $episode ( @{ Plugins::RTRFM::Airnet::filterWindow( $episodes, $now ) }, grep { ref $_ eq 'HASH' && defined $_->{date} && $_->{date} eq $today } @$episodes ) {
-		$byDate{ $episode->{date} } ||= $episode;
+		if ( _isPublished( $episode, $now ) ) {
+			$byDate{ $episode->{date} } ||= $episode;
+		}
+		else {
+			$tooEarly{ $episode->{date} } = 1;
+		}
 	}
 
 	# one synthesised episode per slot date, earliest slot of the day first
@@ -138,11 +147,11 @@ sub candidates {
 		my $date    = Plugins::RTRFM::Util::perthDate($noon);
 		my $weekday = Plugins::RTRFM::Util::perthWeekday($noon);
 
-		next if $byDate{$date};
+		next if $byDate{$date} || $tooEarly{$date};
 
 		for my $slot ( grep { $_->{weekday} == $weekday } @slots ) {
 			my $episode = _synthesise( $slug, $date, $slot ) or next;
-			next if $now < Plugins::RTRFM::Util::parsePerthDateTime( $episode->{end} ) + PUBLISH_DELAY;
+			next unless _isPublished( $episode, $now );
 
 			$byDate{$date} = $episode;
 			last;
@@ -153,6 +162,21 @@ sub candidates {
 	splice( @candidates, MAX_CANDIDATES ) if @candidates > MAX_CANDIDATES;
 
 	return \@candidates;
+}
+
+# Whether the episode's MP3 should be there by $now: PUBLISH_DELAY after its end (from the start
+# and duration if there is no end). An episode without either counts as published.
+sub _isPublished {
+	my ( $episode, $now ) = @_;
+
+	my $end = Plugins::RTRFM::Util::parsePerthDateTime( $episode->{end} );
+
+	if ( !defined $end && _isDuration( $episode->{duration} ) ) {
+		my $start = Plugins::RTRFM::Util::parsePerthDateTime( $episode->{start} );
+		$end = $start + $episode->{duration} if defined $start;
+	}
+
+	return !defined $end || $now >= $end + PUBLISH_DELAY;
 }
 
 # The show's slug, from its Airnet episodes (all of one show).
