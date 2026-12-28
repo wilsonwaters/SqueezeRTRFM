@@ -312,7 +312,7 @@ subtest 'candidates: Up Late, Saturday Jazz, All City, irregular' => sub {
 	is_deeply( synthDates($c), [], 'irregular: nothing synthesised' );
 };
 
-subtest 'candidates: a show still on air is not synthesised yet' => sub {
+subtest 'candidates: a show still on air is not listed yet' => sub {
 	reset_all();
 
 	my $noFri25 = sub { $_[0]->{date} ne '2026-09-25' };
@@ -325,8 +325,10 @@ subtest 'candidates: a show still on air is not synthesised yet' => sub {
 	is_deeply( synthDates( candidatesAt( 'allcity', perth('2026-09-26 01:09:59'), $noFri25 ) ), ymd(qw(09-11)), 'at 01:09:59: still none' );
 	is_deeply( synthDates( candidatesAt( 'allcity', perth('2026-09-26 01:10:00'), $noFri25 ) ), ymd(qw(09-25 09-11)), 'at 01:10: synthesised 09-25, dated Friday' );
 
-	is_deeply( dates( candidatesAt( 'allcity', $onAir ) ), ymd(qw(09-25 09-18 09-11 09-04)), 'when a date has both, the Airnet episode wins' );
-	is( candidatesAt( 'allcity', $onAir )->[0]->{title}, 'All City with DJ Dusty D', 'Airnet\'s 09-25 hash, title and all' );
+	is_deeply( dates($c), ymd(qw(09-18 09-11 09-04)), 'with Airnet\'s 09-25 entry: not listed either while on air' );
+	$c = candidatesAt( 'allcity', perth('2026-09-26 01:10:00') );
+	is_deeply( dates($c), ymd(qw(09-25 09-18 09-11 09-04)), 'at 01:10 a date has both: the Airnet episode wins' );
+	is( $c->[0]->{title}, 'All City with DJ Dusty D', 'Airnet\'s 09-25 hash, title and all' );
 
 	# Up Late (01:00-04:00) on Thu 24 Sep at 03:00, and at 04:10
 	my $noThu24 = sub { $_[0]->{date} ne '2026-09-24' };
@@ -334,7 +336,7 @@ subtest 'candidates: a show still on air is not synthesised yet' => sub {
 	is( candidatesAt( 'uplate', perth('2026-09-24 04:10:00'), $noThu24 )->[0]->{date}, '2026-09-24', 'Up Late at 04:10: today\'s listed first' );
 };
 
-subtest 'candidates: an Airnet episode dated today skips the end + 10 min rule' => sub {
+subtest 'candidates: the end + 10 min rule applies to Airnet episodes too' => sub {
 	reset_all();
 
 	my $episodes = airnet('saturdayjazz');
@@ -344,9 +346,29 @@ subtest 'candidates: an Airnet episode dated today skips the end + 10 min rule' 
 
 	is_deeply( dates( Plugins::RTRFM::EpisodeWindow::candidates( $episodes, $slots, $at ) ), ymd(qw(09-19 09-12 09-05 08-29)), 'at 11:05 without an Airnet entry for today: not synthesised yet' );
 
-	my $c = Plugins::RTRFM::EpisodeWindow::candidates( [ @$episodes, $today ], $slots, $at );
-	is_deeply( dates($c), ymd(qw(09-26 09-19 09-12 09-05 08-29)), 'at 11:05 with Airnet\'s own 09-26 entry: listed (the rule is for synthesised episodes only)' );
+	# since late 2026 Airnet lists an episode as soon as it goes on air. Checking for its audio
+	# before it is published would cache "unavailable" for an hour
+	for my $time (qw(10:00 11:05 11:09)) {
+		my $c = Plugins::RTRFM::EpisodeWindow::candidates( [ @$episodes, $today ], $slots, perth("2026-09-26 $time:00") );
+		is_deeply( dates($c), ymd(qw(09-19 09-12 09-05 08-29)), "at $time with Airnet's own 09-26 entry: not listed yet" );
+	}
+
+	my $c = Plugins::RTRFM::EpisodeWindow::candidates( [ @$episodes, $today ], $slots, perth('2026-09-26 11:10:00') );
+	is_deeply( dates($c), ymd(qw(09-26 09-19 09-12 09-05 08-29)), 'at 11:10: listed' );
 	is( $c->[0], $today, 'as Airnet\'s hash, untouched' );
+
+	# a one-off time later than the usual slot: the slot must not stand in for it
+	my $later = { %$today, hhmm => '1400', start => '2026-09-26 14:00:00', end => '2026-09-26 16:00:00' };
+	$c = Plugins::RTRFM::EpisodeWindow::candidates( [ @$episodes, $later ], $slots, perth('2026-09-26 14:30:00') );
+	is_deeply( dates($c), ymd(qw(09-19 09-12 09-05 08-29)), 'on air at an unusual time: nothing synthesised for that date' );
+
+	my $noEnd = { %$today, end => undef };
+	$c = Plugins::RTRFM::EpisodeWindow::candidates( [ @$episodes, $noEnd ], $slots, $at );
+	is_deeply( dates($c), ymd(qw(09-19 09-12 09-05 08-29)), 'no end: start + duration counts' );
+
+	my $noTimes = { %$today, end => undef, duration => undef };
+	$c = Plugins::RTRFM::EpisodeWindow::candidates( [ @$episodes, $noTimes ], $slots, $at );
+	is( $c->[0], $noTimes, 'neither end nor duration: listed, the audio check decides' );
 };
 
 subtest 'candidates: Airnet wins, one per date, window edges, cap' => sub {
