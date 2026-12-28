@@ -60,7 +60,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
     steps:
       # ---- 1. check out (CI checks already passed in the job above), read the version ----
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
