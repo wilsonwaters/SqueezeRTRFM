@@ -136,8 +136,19 @@ subtest 'CHANGELOG.md' => sub {
 	like( $doc, qr{\Qhttps://keepachangelog.com/en/1.1.0/\E}, 'says it follows Keep a Changelog 1.1.0' );
 
 	my @versions = $doc =~ /^## \[([^\]]+)\]/mg;
-	is_deeply( \@versions, [ 'Unreleased', '1.0.0', '0.1.0' ], 'sections: Unreleased, 1.0.0, then only released versions (GitHub Release v0.1.0)' );
-	like( $doc, qr/^## \[1\.0\.0\] - \d{4}-\d{2}-\d{2}$/m, '1.0.0 heading has a date' );
+	is( shift @versions, 'Unreleased', 'Unreleased comes first' );
+	is_deeply( [ @versions[ -2, -1 ] ], [ '1.0.0', '0.1.0' ], 'the oldest sections: 1.0.0 and 0.1.0' );
+	is_deeply( \@versions, [ sort { byVersion( $b, $a ) } @versions ], 'the released versions go down from the newest' );
+
+	open( my $xml, '<', 'RTRFM/install.xml' ) or die "Can't open install.xml: $!";
+	my ($current) = do { local $/; <$xml> } =~ m{<version>([^<]+)</version>};
+	close $xml;
+	ok( ( grep { $_ eq $current } @versions ), "a section for install.xml's version, $current" );
+
+	for my $version (@versions) {
+		like( $doc, qr/^## \[\Q$version\E\] - \d{4}-\d{2}-\d{2}$/m, "$version heading has a date" );
+		is( ( capture($version) )[0], 0, "$version has release notes" );
+	}
 	like( $doc, qr/^## \[0\.1\.0\] - 2026-09-26$/m,        '0.1.0 heading has its release date' );
 
 	my ( $code, $out ) = capture('1.0.0');
@@ -155,9 +166,18 @@ subtest 'CHANGELOG.md' => sub {
 	like( $out, qr/\A### Added\n/, '0.1.0 starts with "### Added"' );
 
 	my $repo = 'https://github.com/wilsonwaters/SqueezeRTRFM';
-	like( $doc, qr/^\[unreleased\]: \Q$repo\E\/compare\/v1\.0\.0\.\.\.HEAD$/m, 'link: unreleased' );
-	like( $doc, qr/^\[1\.0\.0\]: \Q$repo\E\/compare\/v0\.1\.0\.\.\.v1\.0\.0$/m,  'link: 1.0.0 compare' );
+	like( $doc, qr/^\[unreleased\]: \Q$repo\E\/compare\/v\Q$versions[0]\E\.\.\.HEAD$/m, "link: unreleased, since $versions[0]" );
+	for my $i ( 0 .. $#versions - 1 ) {
+		like( $doc, qr/^\[\Q$versions[$i]\E\]: \Q$repo\E\/compare\/v\Q$versions[ $i + 1 ]\E\.\.\.v\Q$versions[$i]\E$/m, "link: $versions[$i] compare" );
+	}
 	like( $doc, qr/^\[0\.1\.0\]: \Q$repo\E\/releases\/tag\/v0\.1\.0$/m,          'link: 0.1.0 release' );
 };
+
+# X.Y.Z compared number by number
+sub byVersion {
+	my @x = split /\./, $_[0];
+	my @y = split /\./, $_[1];
+	return $x[0] <=> $y[0] || $x[1] <=> $y[1] || $x[2] <=> $y[2];
+}
 
 done_testing();

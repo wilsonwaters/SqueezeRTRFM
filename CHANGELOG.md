@@ -8,6 +8,8 @@ also the text of its GitHub Release (see [RELEASING.md](RELEASING.md)).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-28
+
 ### Security
 
 - Program descriptions, episode notes and the live **Show info** description are now escaped in the
@@ -94,6 +96,7 @@ also the text of its GitHub Release (see [RELEASING.md](RELEASING.md)).
   RTRFM has deleted an episode's audio, the player shows "This episode is no longer available".
 - Installation from a repository URL in Settings → Manage Plugins, with automated releases.
 
-[unreleased]: https://github.com/wilsonwaters/SqueezeRTRFM/compare/v1.0.0...HEAD
+[unreleased]: https://github.com/wilsonwaters/SqueezeRTRFM/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/wilsonwaters/SqueezeRTRFM/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/wilsonwaters/SqueezeRTRFM/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/wilsonwaters/SqueezeRTRFM/releases/tag/v0.1.0
