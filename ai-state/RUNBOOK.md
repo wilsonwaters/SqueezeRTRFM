@@ -32,7 +32,7 @@ Web UI: <http://localhost:9000/> · JSON-RPC: `http://localhost:9000/jsonrpc.js`
 | Plugin dev link | `/opt/lms-dev/server/Plugins/RTRFM -> <repo>/RTRFM` (created by `dev/link-plugin.sh`) |
 | apt packages | `squeezelite` (1.9.9-1449), `proxychains4` (4.17), `pv`, `jq`, `libio-socket-ssl-perl`, `libnet-ssleay-perl` (LMS does not bundle the SSL modules) |
 | Perl | system `/usr/bin/perl` 5.38 |
-| Headless browser helper | `<repo>/dev/browser/` (`playwright@1.56.1`, pinned to match `/opt/pw-browsers/chromium-1194`) |
+| Headless browser helper | `<repo>/dev/browser/` (`playwright@1.63.0`, pinned to match `/opt/pw-browsers/chromium-1243`) |
 
 All settings live in `dev/common.sh` and can be overridden with environment variables
 (`LMS_PORT`, `PLAYER_NAME`, `PLAYER_MAC`, `PLUGIN_SRC`, `LMS_EXTRA_ARGS`, ...).
@@ -228,7 +228,7 @@ node dev/browser/screenshot.mjs http://localhost:9000/ /tmp/lms.png [--full] [--
 
 It uses the Chromium in `$PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`. **Never run
 `playwright install`.** If you ever bump the playwright version, it has to match the installed
-`chromium-1194`, which means playwright 1.56.x.
+`chromium-1243`, which means playwright 1.63.x.
 
 The Default skin is at `/`. Material skin is **not** installed (it's a third-party plugin), so
 `/material/` returns 404. Plugin OPML menus appear in the Default skin under *My Apps* or *Radio*,
