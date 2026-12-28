@@ -9,6 +9,10 @@ The plugin adds **RTRFM 92.1** to the LMS Radio menu. It plays the station's two
 shows what's on air, and lets you browse RTRFM's programs and play any episode from the last
 four weeks, with its track list.
 
+Questions and feedback are welcome in the
+[RTRFM 92.1 plugin thread](https://forums.lyrion.org/forum/user-forums/3rd-party-software/1838376-rtrfm-92-1-western-australia-community-radio-plugin)
+on the Lyrion forums.
+
 ## Features
 
 - **Live streams:** **RTRFM 92.1 Live** (the FM simulcast) and **RTRFM Infinite Mix** (RTRFM's
@@ -39,6 +43,9 @@ the station. For the station itself, visit <https://rtrfm.com.au/>.
   `restreams.rtrfm.com.au` and `airnet.org.au`.
 
 ## Installation
+
+The plugin has been [submitted to the official LMS plugin repository](https://github.com/LMS-Community/lms-plugin-repository/pull/114)
+and is waiting for review. Until it's listed there, add this project's own repository:
 
 1. In the LMS web interface, open **Settings → Manage Plugins** and scroll down to
    **Additional Repositories**.
@@ -207,8 +214,9 @@ again later; the live streams usually still play.
 2. Reproduce the problem.
 3. Open the server log (the `server.log` link on the same Logging page) and copy the lines
    mentioning `RTRFM` from around that time.
-4. Open an issue at <https://github.com/wilsonwaters/SqueezeRTRFM/issues> with what you did,
-   what happened, your LMS version and those log lines.
+4. Open an issue at <https://github.com/wilsonwaters/SqueezeRTRFM/issues>, or post in the
+   [forum thread](https://forums.lyrion.org/forum/user-forums/3rd-party-software/1838376-rtrfm-92-1-western-australia-community-radio-plugin),
+   with what you did, what happened, your LMS version and those log lines.
 5. Set the level back to **Warn** afterwards.
 
 **f. Run the self-test.** `scripts/smoke.sh` checks the whole plugin on your server in about
@@ -294,8 +302,8 @@ first if you switch to the repository.
 - `scripts/smoke.sh` is the acceptance test described in [Self-test](#self-test).
 - Releases are automated: see [RELEASING.md](RELEASING.md). Update [CHANGELOG.md](CHANGELOG.md)
   first.
-- [docs/official-repository.md](docs/official-repository.md) describes how the plugin could be
-  listed in the official LMS plugin repository.
+- [docs/official-repository.md](docs/official-repository.md) describes how the plugin gets listed
+  in the official LMS plugin repository, and the status of the submission.
 
 ## License
 
