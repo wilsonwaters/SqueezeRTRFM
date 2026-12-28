@@ -8,6 +8,19 @@ also the text of its GitHub Release (see [RELEASING.md](RELEASING.md)).
 
 ## [Unreleased]
 
+### Security
+
+- Program descriptions, episode notes and the live **Show info** description are now escaped in the
+  LMS web interface. LMS shows this kind of text block as HTML, so markup in a description on
+  rtrfm.com.au or in Airnet could have run as script in the browser of anyone who opened it.
+
+### Fixed
+
+- A just-aired episode could stay hidden for up to an hour after RTRFM published it, if its program
+  was opened while the show was on air. Airnet now lists an episode as soon as the show starts, and
+  the plugin looked for its audio too early.
+- Each episode played leaked a little memory on Perl 5.40 (for example Ubuntu 26.04).
+
 ## [1.0.0] - 2026-09-26
 
 ### Added
