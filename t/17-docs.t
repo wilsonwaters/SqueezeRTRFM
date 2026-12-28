@@ -50,6 +50,9 @@ sub slug {
 }
 
 my $REPO_URL = 'https://raw.githubusercontent.com/wilsonwaters/SqueezeRTRFM/main/repo.xml';
+my $FORUM_URL =
+	'https://forums.lyrion.org/forum/user-forums/3rd-party-software/1838376-rtrfm-92-1-western-australia-community-radio-plugin';
+my $LISTING_PR = 'https://github.com/LMS-Community/lms-plugin-repository/pull/114';
 my @DOCS     = ( 'README.md', 'RELEASING.md', 'CHANGELOG.md', glob('docs/*.md') );
 
 subtest 'README.md' => sub {
@@ -63,6 +66,7 @@ subtest 'README.md' => sub {
 	my %section = sections($readme);
 
 	unlike( $readme, qr/in development/i, 'nothing described as still in development' );
+	like( $section{About}, qr/\Q$FORUM_URL\E/, 'About: links the forum thread' );
 	like( $section{Features}, qr/\*\*RTRFM Infinite Mix\*\*/, 'Features: Infinite Mix' );
 	like( $section{Features}, qr/track\s+list/,             'Features: track lists' );
 
@@ -78,6 +82,7 @@ subtest 'README.md' => sub {
 	like( $install, qr/^\s+\Q$REPO_URL\E$/m,                     'Installation: the exact repository URL, on its own line' );
 	like( $install, qr/Settings → Manage Plugins/,              'Installation: Settings → Manage Plugins' );
 	like( $install, qr/Additional Repositories/,                'Installation: Additional Repositories' );
+	like( $install, qr/\Q$LISTING_PR\E/,                         'Installation: links the official repository submission' );
 	like( $install, qr/empty field and click \*\*Apply\*\*/,     'Installation: the URL is saved with Apply' );
 	unlike( $readme, qr/\*\*Save\*\*/,                            'no "Save" button (LMS 9.1 has Apply and Close)' );
 	like( $install, qr/SqueezeRTRFM plugin repository/,         'Installation: repository section name' );
@@ -246,7 +251,7 @@ subtest 'docs/official-repository.md' => sub {
 	my $doc = slurp('docs/official-repository.md');
 	my %section = sections($doc);
 
-	like( $doc, qr/\*\*Status: not submitted yet\. The stakeholder decides whether and when to submit \(FQ5\)/, 'status: not submitted yet (FQ5)' );
+	like( $doc, qr{\*\*Status: submitted on 2026-12-28.*\Q$LISTING_PR\E}s, 'status: submitted, links the pull request' );
 	like( $doc, qr{LMS-Community/lms-plugin-repository}, 'the official repository' );
 
 	my $pre = $section{Prerequisites};
@@ -258,6 +263,7 @@ subtest 'docs/official-repository.md' => sub {
 	like( $pre, qr/category is valid.*`radio`/s,                           'prerequisite: valid category' );
 	like( $pre, qr/icon URL is absolute/,                                  'prerequisite: absolute icon URL' );
 	like( $pre, qr/`sha` is correct/,                                      'prerequisite: correct sha' );
+	like( $pre, qr/thread on the Lyrion forums.*\Q$FORUM_URL\E/s,         'prerequisite: forum thread' );
 
 	my $steps = $section{Steps};
 	like( $steps, qr/Fork/,                                 'steps: fork' );

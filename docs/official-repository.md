@@ -1,7 +1,7 @@
 # Getting RTRFM into the official LMS plugin repository
 
-**Status: not submitted yet. The stakeholder decides whether and when to submit (FQ5), after
-accepting v1.0.0 on their own server.**
+**Status: submitted on 2026-12-28 with v1.0.1, waiting for review:
+[LMS-Community/lms-plugin-repository#114](https://github.com/LMS-Community/lms-plugin-repository/pull/114).**
 
 Today users install RTRFM by adding this repository's `repo.xml` URL under **Settings → Manage
 Plugins → Additional Repositories** (see the [README](../README.md#installation)). Plugins in
@@ -31,7 +31,11 @@ Check each of these before opening the pull request:
   curl -sSL https://raw.githubusercontent.com/LMS-Community/lms-plugin-repository/master/extensions.xml | grep -c 'name="RTRFM"'
   ```
 
-  This should print `0`. (It did on 2026-09-26, out of 220 plugins.)
+  This should print `0` until RTRFM is listed. (It did on 2026-12-28, out of 243 plugins.)
+- [ ] **The plugin has a thread on the Lyrion forums.** The maintainers ask for an announcement and
+  support thread before they add a repository, and a workflow comments on pull requests whose
+  description doesn't link one. Ours is the
+  [RTRFM 92.1 plugin thread](https://forums.lyrion.org/forum/user-forums/3rd-party-software/1838376-rtrfm-92-1-western-australia-community-radio-plugin).
 - [ ] **`repo.xml` is valid XML.** The aggregator's `buildrepo.pl` dies on a repository file
   that isn't well-formed, which stops the update for every plugin, not just ours. CI runs
   `xmllint --noout repo.xml` on every change (`scripts/check.sh`), and the release workflow
@@ -72,7 +76,9 @@ Check each of these before opening the pull request:
 
 3. Commit, and open a pull request against `LMS-Community/lms-plugin-repository`. Say what the
    plugin does (RTRFM 92.1, Perth community radio: live streams, programs, episodes and track
-   lists), that it is unofficial and not affiliated with the station, and link this repository.
+   lists), that it is unofficial and not affiliated with the station, and link this repository
+   and the forum thread. The thread link has to be in the description when the pull request is
+   opened, because that's the only time the workflow checks for it.
 4. Wait for the maintainers to review and merge it.
 
 ## What happens after the merge

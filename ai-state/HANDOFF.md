@@ -43,6 +43,6 @@ A Lyrion Music Server plugin, **RTRFM 92.1**, in the Radio menu:
 
 1. **Accept on pi14:** install from the repo URL (above), then optionally run `scripts/smoke.sh` against pi14. Your server couldn't be reached from the build container.
 2. **Delete leftover branches** in the GitHub UI (the container couldn't delete remote branches): `feat/push-probe`, `evidence/O1-playback`, and the merged `feat/*` branches.
-3. **Optional:** submit to the official LMS plugin repository (see `docs/official-repository.md`).
+3. **Done 2026-12-28:** submitted to the official LMS plugin repository ([PR #114](https://github.com/LMS-Community/lms-plugin-repository/pull/114), waiting for review). Once it's merged, update the README's installation steps and the status in `docs/official-repository.md`.
 4. **Optional follow-up:** #22 (fetch show page and episodes concurrently for shows without line-up artwork).
 5. **Git history:** the first 11 commits on `main` (71a09c1…0701d66) still carry the earlier author and trailers. Rewriting them needs a force-push that this environment blocked. See OPEN-QUESTIONS §5.
